@@ -1,0 +1,66 @@
+
+import streamlit as st
+from pymongo import MongoClient
+
+st.set_page_config(page_title="Hospital360", page_icon="🏥")
+
+st.title("🏥 Hospital360 Dashboard")
+st.write("Patient Medical Profile")
+
+patient_id = st.number_input(
+    "Enter Patient ID",
+    min_value=1,
+    step=1,
+    value=103
+)
+
+if st.button("View Patient"):
+    try:
+        client = MongoClient("mongodb://localhost:27017/", serverSelectionTimeoutMS=3000)
+        db = client["Hospital360"]
+        patient = db["patient_profiles"].find_one(
+            {"patient_id": int(patient_id)},
+            {"_id": 0}
+        )
+
+        if patient:
+            st.success("Patient profile found!")
+
+            st.subheader("Allergies")
+            allergies = patient.get("allergies", [])
+
+            if allergies:
+                st.warning("⚠️ Allergy Alert: " + ", ".join(allergies))
+            else:
+                st.write("No allergies recorded.")
+
+            st.subheader("Medical History")
+            st.json(patient.get("medical_history", []))
+
+            st.subheader("Prescriptions")
+            st.json(patient.get("prescriptions", []))
+
+            st.subheader("Disease Images")
+            for img in patient.get("disease_images", []):
+                st.write(img.get("description", "Disease image"))
+                st.write("Image path:", img.get("image_path", "Not available"))
+
+        else:
+            st.error("Patient profile not found.")
+
+        client.close()
+
+    except Exception as e:
+        st.error(f"Connection error: {e}")
+
+4. **Ctrl + S** press chesi save cheyyi.
+
+### Step 5: Dashboard run cheyyi
+Malli `Hospital360` folder lo CMD open chesi ee command run cheyyi:
+
+py -m streamlit run dashboard.py
+
+Browser open ayyi **Hospital360 Dashboard** kanipinchali.
+
+**First code save chesi, command run cheyyi.** Error vasthe screenshot pampu.
+
